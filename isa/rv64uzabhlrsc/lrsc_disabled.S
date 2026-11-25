@@ -24,10 +24,8 @@ mtvec_handler:
   bne a1, a2, 1f
   li a0, 1
 1:
-  la a1, tohost
-  sw a0, 0(a1)
-2:
-  j 2b
+  mv TESTNUM, a0
+  j write_tohost
 
 RVTEST_CODE_END
 
