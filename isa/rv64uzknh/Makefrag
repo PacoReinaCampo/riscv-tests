@@ -1,0 +1,4 @@
+rv64uzknh_sc_tests = \
+	sha256sum0 \
+
+rv64uzknh_p_tests = $(addprefix rv64uzknh-p-, $(rv64uzknh_sc_tests))

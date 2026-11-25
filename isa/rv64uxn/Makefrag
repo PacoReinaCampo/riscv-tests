@@ -1,0 +1,4 @@
+rv64uxn_sc_tests = \
+	uret \
+
+rv64uxn_p_tests = $(addprefix rv64uxn-p-, $(rv64uxn_sc_tests))

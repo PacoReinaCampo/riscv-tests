@@ -1,0 +1,4 @@
+rv64uzbp_sc_tests = \
+	xperm \
+
+rv64uzbp_p_tests = $(addprefix rv64uzbp-p-, $(rv64uzbp_sc_tests))

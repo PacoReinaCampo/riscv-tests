@@ -1,0 +1,5 @@
+rv32uv_sc_tests = \
+	segment \
+
+rv32uv_p_tests = $(addprefix rv32uv-p-, $(rv32uv_sc_tests))
+rv32uv_p_deps = $(src_dir)/rv64uv/segment.S

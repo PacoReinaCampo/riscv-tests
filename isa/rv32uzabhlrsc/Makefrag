@@ -1,0 +1,6 @@
+rv32uzabhlrsc_sc_tests = \
+	lrsc \
+	lrsc_disabled \
+
+rv32uzabhlrsc_p_tests = $(addprefix rv32uzabhlrsc-p-, $(rv32uzabhlrsc_sc_tests))
+rv32uzabhlrsc_p_deps = $(src_dir)/rv64uzabhlrsc/lrsc.S $(src_dir)/rv64uzabhlrsc/lrsc_disabled.S

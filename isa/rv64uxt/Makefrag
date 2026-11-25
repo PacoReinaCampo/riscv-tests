@@ -1,0 +1,4 @@
+rv64uxt_sc_tests = \
+	transaction \
+
+rv64uxt_p_tests = $(addprefix rv64uxt-p-, $(rv64uxt_sc_tests))

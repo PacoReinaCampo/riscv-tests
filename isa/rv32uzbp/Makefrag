@@ -1,0 +1,5 @@
+rv32uzbp_sc_tests = \
+	xperm \
+
+rv32uzbp_p_tests = $(addprefix rv32uzbp-p-, $(rv32uzbp_sc_tests))
+rv32uzbp_p_deps = $(src_dir)/rv64uzbp/xperm.S

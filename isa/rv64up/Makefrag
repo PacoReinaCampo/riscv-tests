@@ -66,5 +66,6 @@ rv64up_sc_tests = \
 	zip8p zip16p zip8hp zip16hp unzip8p unzip16p unzip8hp unzip16hp \
 
 rv64up_p_tests = $(addprefix rv64up-p-, $(rv64up_sc_tests))
+rv64up_p_tests += rv64up-p-padd_b_no_carry
 rv64up_v_tests = $(addprefix rv64up-v-, $(rv64up_sc_tests))
 

@@ -1,0 +1,5 @@
+rv32uxn_sc_tests = \
+	uret \
+
+rv32uxn_p_tests = $(addprefix rv32uxn-p-, $(rv32uxn_sc_tests))
+rv32uxn_p_deps = $(src_dir)/rv64uxn/uret.S

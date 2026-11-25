@@ -1,0 +1,5 @@
+rv32uzilx_sc_tests = \
+	lxhu \
+
+rv32uzilx_p_tests = $(addprefix rv32uzilx-p-, $(rv32uzilx_sc_tests))
+rv32uzilx_p_deps = $(src_dir)/rv64uzilx/lxhu.S

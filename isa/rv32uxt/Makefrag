@@ -1,0 +1,5 @@
+rv32uxt_sc_tests = \
+	transaction \
+
+rv32uxt_p_tests = $(addprefix rv32uxt-p-, $(rv32uxt_sc_tests))
+rv32uxt_p_deps = $(src_dir)/rv64uxt/transaction.S

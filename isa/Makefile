@@ -94,7 +94,7 @@ vpath %.S $(src_dir)
 
 define compile_template
 
-$$($(1)_p_tests): $(1)-p-%: $(1)/%.S
+$$($(1)_p_tests): $(1)-p-%: $(1)/%.S $$($(1)_p_deps)
 	$$(RISCV_GCC) $(2) $$(RISCV_GCC_OPTS) -I$(src_dir)/../env/p -I$(src_dir)/macros/scalar -T$(src_dir)/../env/p/link.ld $$< -o $$@
 $(1)_tests += $$($(1)_p_tests)
 
@@ -111,7 +111,7 @@ $(1): $$($(1)_tests_dump)
 COMPILER_SUPPORTS_$(1) := $$(shell $$(RISCV_GCC) $(2) -c -x c /dev/null -o /dev/null 2> /dev/null; echo $$$$?)
 
 ifeq ($$(COMPILER_SUPPORTS_$(1)),0)
-tests += $$($(1)_tests)
+$(or $(3),tests) += $$($(1)_tests)
 endif
 
 endef
@@ -167,6 +167,57 @@ $(eval $(call compile_template,rv32uzicond,-march=rv32g_zicond -mabi=ilp32))
 $(eval $(call compile_template,rv32si,-march=rv32g -mabi=ilp32))
 $(eval $(call compile_template,rv32mi,-march=rv32g -mabi=ilp32))
 endif
+
+greencard_abi = $(if $(filter 64,$(XLEN)),lp64d,ilp32d)
+greencard_arch = -march=rv$(XLEN)gc -mabi=$(greencard_abi)
+greencard_suites = me uzabhlrsc uzibi uzilx uq uv uxw uxy uzbp uzknh uzvkned uxwk uxyk uxn uxt uxu mxx
+include $(addprefix $(src_dir)/rv$(XLEN),$(addsuffix /Makefrag,$(greencard_suites)))
+
+$(foreach suite,$(greencard_suites),$(eval $(call compile_template,rv$(XLEN)$(suite),$(greencard_arch),greencard_tests)))
+
+greencard_packed = rv$(XLEN)up-p-padd_b_no_carry
+greencard_tests += $(greencard_packed)
+$(greencard_packed): private RISCV_GCC_OPTS += -march=rv$(XLEN)gc
+ifeq ($(XLEN),32)
+$(greencard_packed): $(src_dir)/rv64up/padd_b_no_carry.S
+endif
+
+define greencard_sim_options
+$(addprefix run-,$(rv$(XLEN)$(1)_p_tests)): private greencard_isa := rv$(XLEN)$(2)
+$(addprefix run-,$(rv$(XLEN)$(1)_p_tests)): private greencard_priv := $(or $(3),msu)
+endef
+
+$(eval $(call greencard_sim_options,me,e,m))
+$(eval $(call greencard_sim_options,uzabhlrsc,gc_zabhlrsc))
+$(eval $(call greencard_sim_options,uzibi,gc_zibi))
+$(eval $(call greencard_sim_options,uzilx,gc_zilx))
+$(eval $(call greencard_sim_options,uq,gqc))
+$(eval $(call greencard_sim_options,uv,gcv))
+$(eval $(call greencard_sim_options,uxw,gc_xw))
+$(eval $(call greencard_sim_options,uxy,gc_xy))
+$(eval $(call greencard_sim_options,uzbp,gcb_zbp))
+$(eval $(call greencard_sim_options,uzknh,gc_zknh))
+$(eval $(call greencard_sim_options,uzvkned,gcv_zvkned))
+$(eval $(call greencard_sim_options,uxwk,gc_xwk))
+$(eval $(call greencard_sim_options,uxyk,gc_xyk))
+$(eval $(call greencard_sim_options,uxn,gc_xn,mu))
+$(eval $(call greencard_sim_options,uxt,gc_xt))
+$(eval $(call greencard_sim_options,uxu,gc_xu,mu))
+$(eval $(call greencard_sim_options,mxx,gc_xx))
+
+run-rv$(XLEN)uzabhlrsc-p-lrsc_disabled: private greencard_isa := rv$(XLEN)gc_zabha
+run-$(greencard_packed): private greencard_isa := rv$(XLEN)gcp
+run-$(greencard_packed): private greencard_priv := msu
+
+greencard_runs := $(addprefix run-,$(greencard_tests))
+$(greencard_runs): run-%: %
+	$(RISCV_SIM) --isa=$(greencard_isa) --priv=$(greencard_priv) $<
+
+.PHONY: greencard run-greencard $(greencard_runs)
+greencard: $(greencard_tests)
+run-greencard: $(greencard_runs)
+
+junk += $(greencard_tests) $(addsuffix .dump,$(greencard_tests))
 
 tests_dump = $(addsuffix .dump, $(tests))
 tests_hex = $(addsuffix .hex, $(tests))

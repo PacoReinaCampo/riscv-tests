@@ -1,0 +1,5 @@
+rv32uzknh_sc_tests = \
+	sha256sum0 \
+
+rv32uzknh_p_tests = $(addprefix rv32uzknh-p-, $(rv32uzknh_sc_tests))
+rv32uzknh_p_deps = $(src_dir)/rv64uzknh/sha256sum0.S

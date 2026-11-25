@@ -1,0 +1,5 @@
+rv32mxx_sc_tests = \
+	mtrapret \
+
+rv32mxx_p_tests = $(addprefix rv32mxx-p-, $(rv32mxx_sc_tests))
+rv32mxx_p_deps = $(src_dir)/rv64mxx/mtrapret.S

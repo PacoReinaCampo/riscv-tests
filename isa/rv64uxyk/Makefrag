@@ -1,0 +1,5 @@
+rv64uxyk_sc_tests = \
+	vaesz \
+
+rv64uxyk_p_tests = $(addprefix rv64uxyk-p-, $(rv64uxyk_sc_tests))
+rv64uxyk_p_deps = $(src_dir)/rv64uzvkned/vaesz.S

@@ -1,0 +1,4 @@
+rv64uzibi_sc_tests = \
+	branch \
+
+rv64uzibi_p_tests = $(addprefix rv64uzibi-p-, $(rv64uzibi_sc_tests))

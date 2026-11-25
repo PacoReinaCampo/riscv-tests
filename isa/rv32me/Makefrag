@@ -1,0 +1,5 @@
+rv32me_sc_tests = \
+	addi \
+
+rv32me_p_tests = $(addprefix rv32me-p-, $(rv32me_sc_tests))
+rv32me_p_deps = $(src_dir)/rv64me/addi.S

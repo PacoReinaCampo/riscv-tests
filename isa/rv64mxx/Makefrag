@@ -1,0 +1,4 @@
+rv64mxx_sc_tests = \
+	mtrapret \
+
+rv64mxx_p_tests = $(addprefix rv64mxx-p-, $(rv64mxx_sc_tests))

@@ -1,0 +1,5 @@
+rv32uxu_sc_tests = \
+	utrapret \
+
+rv32uxu_p_tests = $(addprefix rv32uxu-p-, $(rv32uxu_sc_tests))
+rv32uxu_p_deps = $(src_dir)/rv64uxu/utrapret.S $(src_dir)/rv64uxn/uret.S

@@ -1,0 +1,4 @@
+rv64uzvkned_sc_tests = \
+	vaesz \
+
+rv64uzvkned_p_tests = $(addprefix rv64uzvkned-p-, $(rv64uzvkned_sc_tests))

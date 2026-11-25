@@ -1,0 +1,4 @@
+rv64uq_sc_tests = \
+	fadd \
+
+rv64uq_p_tests = $(addprefix rv64uq-p-, $(rv64uq_sc_tests))

@@ -1,0 +1,5 @@
+rv64uzabhlrsc_sc_tests = \
+	lrsc \
+	lrsc_disabled \
+
+rv64uzabhlrsc_p_tests = $(addprefix rv64uzabhlrsc-p-, $(rv64uzabhlrsc_sc_tests))

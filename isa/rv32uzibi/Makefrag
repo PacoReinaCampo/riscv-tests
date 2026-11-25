@@ -1,0 +1,5 @@
+rv32uzibi_sc_tests = \
+	branch \
+
+rv32uzibi_p_tests = $(addprefix rv32uzibi-p-, $(rv32uzibi_sc_tests))
+rv32uzibi_p_deps = $(src_dir)/rv64uzibi/branch.S

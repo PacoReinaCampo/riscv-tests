@@ -1,0 +1,4 @@
+rv64uzilx_sc_tests = \
+	lxhu \
+
+rv64uzilx_p_tests = $(addprefix rv64uzilx-p-, $(rv64uzilx_sc_tests))

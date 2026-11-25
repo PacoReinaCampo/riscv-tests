@@ -1,0 +1,5 @@
+rv32uq_sc_tests = \
+	fadd \
+
+rv32uq_p_tests = $(addprefix rv32uq-p-, $(rv32uq_sc_tests))
+rv32uq_p_deps = $(src_dir)/rv64uq/fadd.S
