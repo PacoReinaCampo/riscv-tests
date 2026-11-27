@@ -21,9 +21,9 @@ RVTEST_CODE_BEGIN
   la a0, input
   .word 0x22056407
   .2byte AES & 0xffff
-  .2byte AES >> 16
-#if AES_LENGTH > 4
-  .zero AES_LENGTH - 4
+  .2byte (AES >> 16) & 0xffff
+#if AES_LENGTH == 6
+  .2byte (AES >> 32) & 0xffff
 #endif
 
   la a0, result

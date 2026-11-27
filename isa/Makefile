@@ -184,62 +184,77 @@ $(eval $(call compile_template,rv32si,-march=rv32g -mabi=ilp32))
 $(eval $(call compile_template,rv32mi,-march=rv32g -mabi=ilp32))
 endif
 
-greencard_abi = $(if $(filter 64,$(XLEN)),lp64d,ilp32d)
-greencard_arch = -march=rv$(XLEN)gc -mabi=$(greencard_abi)
-greencard_suites = me uzabhlrsc uzibi uzilx uq uv uxw uxy uzbp uzknh uzvkned uxwk uxyk uxn uxt uxu mxx
-include $(addprefix $(src_dir)/rv$(XLEN),$(addsuffix /Makefrag,$(greencard_suites)))
+extra_abi = $(if $(filter 64,$(XLEN)),lp64d,ilp32d)
+extra_arch = -march=rv$(XLEN)gc -mabi=$(extra_abi)
+extra_suites = me uzabhlrsc uzibi uzilx uq uv uxw uxy uzbp uzknh uzvkned uxwk uxyk uxn uxt uxu mxx
+include $(addprefix $(src_dir)/rv$(XLEN),$(addsuffix /Makefrag,$(extra_suites)))
 
-$(foreach suite,$(greencard_suites),$(eval $(call compile_template,rv$(XLEN)$(suite),$(greencard_arch),greencard_tests)))
+$(foreach suite,$(extra_suites),$(eval $(call compile_template,rv$(XLEN)$(suite),$(extra_arch),extra_tests)))
 
-greencard_packed = rv$(XLEN)up-p-padd_b_no_carry
-greencard_tests += $(greencard_packed)
-$(greencard_packed): private rv$(XLEN)up_driver = $(RISCV_GCC)
-$(greencard_packed): private rv$(XLEN)up_flags = $(greencard_arch)
+extra_packed_test = rv$(XLEN)up-p-padd_b_no_carry
+extra_tests += $(extra_packed_test)
+$(extra_packed_test): private rv$(XLEN)up_driver = $(RISCV_GCC)
+$(extra_packed_test): private rv$(XLEN)up_flags = $(extra_arch)
 ifeq ($(XLEN),32)
-$(greencard_packed): $(src_dir)/rv64up/padd_b_no_carry.S
+$(extra_packed_test): $(src_dir)/rv64up/padd_b_no_carry.S
 endif
 
-define greencard_sim_options
-$(addprefix run-,$(rv$(XLEN)$(1)_p_tests)): private greencard_isa := rv$(XLEN)$(2)
-$(addprefix run-,$(rv$(XLEN)$(1)_p_tests)): private greencard_priv := $(or $(3),msu)
+define spike_run_options
+$(addprefix run-,$(rv$(XLEN)$(1)_p_tests)): private spike_extra_isa := rv$(XLEN)$(2)
+$(addprefix run-,$(rv$(XLEN)$(1)_p_tests)): private spike_extra_priv := $(or $(3),msu)
 endef
 
-$(eval $(call greencard_sim_options,me,e,m))
-$(eval $(call greencard_sim_options,uzabhlrsc,gc_zabhlrsc))
-$(eval $(call greencard_sim_options,uzibi,gc_zibi))
-$(eval $(call greencard_sim_options,uzilx,gc_zilx))
-$(eval $(call greencard_sim_options,uq,gqc))
-$(eval $(call greencard_sim_options,uv,gcv))
-$(eval $(call greencard_sim_options,uxw,gc_xw))
-$(eval $(call greencard_sim_options,uxy,gc_xy))
-$(eval $(call greencard_sim_options,uzbp,gcb_zbp))
-$(eval $(call greencard_sim_options,uzknh,gc_zknh))
-$(eval $(call greencard_sim_options,uzvkned,gcv_zvkned))
-$(eval $(call greencard_sim_options,uxwk,gc_xwk))
-$(eval $(call greencard_sim_options,uxyk,gc_xyk))
-$(eval $(call greencard_sim_options,uxn,gc_xn,mu))
-$(eval $(call greencard_sim_options,uxt,gc_xt))
-$(eval $(call greencard_sim_options,uxu,gc_xu,mu))
-$(eval $(call greencard_sim_options,mxx,gc_xx))
+$(eval $(call spike_run_options,me,e,m))
+$(eval $(call spike_run_options,uzabhlrsc,gc_zabhlrsc))
+$(eval $(call spike_run_options,uzibi,gc_zibi))
+$(eval $(call spike_run_options,uzilx,gc_zilx))
+$(eval $(call spike_run_options,uq,gqc))
+$(eval $(call spike_run_options,uv,gcv))
+$(eval $(call spike_run_options,uxw,gc_xw))
+$(eval $(call spike_run_options,uxy,gc_xy))
+$(eval $(call spike_run_options,uzbp,gcb_zbp))
+$(eval $(call spike_run_options,uzknh,gc_zknh))
+$(eval $(call spike_run_options,uzvkned,gcv_zvkned))
+$(eval $(call spike_run_options,uxwk,gc_xwk))
+$(eval $(call spike_run_options,uxyk,gc_xyk))
+$(eval $(call spike_run_options,uxn,gc_xn,mu))
+$(eval $(call spike_run_options,uxt,gc_xt))
+$(eval $(call spike_run_options,uxu,gc_xu,mu))
+$(eval $(call spike_run_options,mxx,gc_xx))
 
-run-rv$(XLEN)uzabhlrsc-p-lrsc_disabled: private greencard_isa := rv$(XLEN)gc_zabha
-run-$(greencard_packed): private greencard_isa := rv$(XLEN)gcp
-run-$(greencard_packed): private greencard_priv := msu
+run-rv$(XLEN)uzabhlrsc-p-lrsc_disabled: private spike_extra_isa := rv$(XLEN)gc_zabha
+run-$(extra_packed_test): private spike_extra_isa := rv$(XLEN)gcp
+run-$(extra_packed_test): private spike_extra_priv := msu
 
-greencard_runs := $(addprefix run-,$(greencard_tests))
-$(greencard_runs): run-%: %
-	$(RISCV_SIM) --isa=$(greencard_isa) --priv=$(greencard_priv) $<
+rvo_add = rv$(XLEN)ui-p-add-o
+$(rvo_add): $(src_dir)/rv$(XLEN)ui/add.S $(src_dir)/rv64ui/add.S $(src_dir)/encode-extension.py $(RISCV_OPCODES)/extensions/unratified/rv_o
+	$(PYTHON) "$(src_dir)/encode-extension.py" "$(RISCV_OPCODES)" rvo "$(RISCV_GCC)" $(extra_arch) $(RISCV_GCC_OPTS) -DRVTEST_RVO -I$(src_dir)/../env/p -I$(src_dir)/macros/scalar -T$(src_dir)/../env/p/link.ld $< -o $@
 
-.PHONY: greencard run-greencard $(greencard_runs)
-greencard: $(greencard_tests)
-run-greencard: $(greencard_runs)
+.PHONY: run-rvo
+run-rvo: $(rvo_add)
+	$(RISCV_SIM) --isa=rv$(XLEN)gc_rvo $<
 
-junk += $(greencard_tests) $(addsuffix .dump,$(greencard_tests))
+ifneq ($(strip $(RISCV_OPCODES)),)
+isa-extra: $(rvo_add)
+run-isa-extra: run-rvo
+endif
+
+junk += $(rvo_add)
+
+extra_runs := $(addprefix run-,$(extra_tests))
+$(extra_runs): run-%: %
+	$(RISCV_SIM) --isa=$(spike_extra_isa) --priv=$(spike_extra_priv) $<
+
+.PHONY: isa-extra run-isa-extra $(extra_runs)
+isa-extra: $(extra_tests)
+run-isa-extra: $(extra_runs)
+
+junk += $(extra_tests) $(addsuffix .dump,$(extra_tests))
 
 tests_dump = $(addsuffix .dump,$(tests))
 tests_hex = $(addsuffix .hex,$(tests))
 run_suffix = $(if $(filter 64,$(XLEN)),.out,.out32)
-tests_out = $(addsuffix $(run_suffix),$(filter-out $(greencard_packed),$(tests)))
+tests_out = $(addsuffix $(run_suffix),$(filter-out $(extra_packed_test),$(tests)))
 packed_tests_out = $(filter rv$(XLEN)up-%,$(tests_out))
 svadu_tests_out = $(filter hypervisor-svadu-%,$(tests_out))
 
@@ -248,7 +263,7 @@ $(svadu_tests_out): private spike_isa = $(spike_base)_$(spike_extensions)_svadu
 
 .PHONY: coverage run
 coverage:
-	@printf '%s\n' 'ISA RV$(XLEN) ordinary: $(words $(tests_out))' 'ISA RV$(XLEN) greencard: $(words $(greencard_tests))' 'ISA RV$(XLEN) omitted: $(words $(omitted_tests))'
+	@printf '%s\n' 'ISA RV$(XLEN) ordinary: $(words $(tests_out))' 'ISA RV$(XLEN) extra: $(words $(extra_tests))' 'ISA RV$(XLEN) omitted: $(words $(omitted_tests))'
 	@$(if $(omitted_tests),$(foreach test,$(omitted_tests),printf '%s\n' 'OMITTED $(test)';),:)
 	@test "$(REQUIRE_ALL_ISA_TESTS)" != 1 || test -z "$(strip $(omitted_tests))"
 
@@ -265,9 +280,9 @@ $(error Could not read the RV$(XLEN) ISA from $(SAIL_SIM) using $(SAIL_CONFIG))
 endif
 sail_letters := $(firstword $(subst _, ,$(sail_arch)))
 sail_unavailable := $(if $(and $(findstring p,$(sail_letters)),$(SAIL_P_CONFIG)),,rv$(XLEN)up-%) $(if $(findstring _zalasr,$(sail_arch)),,rv$(XLEN)uzalasr-%)
-sail_tests := $(filter-out $(sail_unavailable) $(greencard_packed),$(tests))
+sail_tests := $(filter-out $(sail_unavailable) $(extra_packed_test),$(tests))
 sail_runs := $(addprefix run-sail-,$(sail_tests))
-sail_omitted := $(filter-out $(sail_tests) $(greencard_packed),$(tests))
+sail_omitted := $(filter-out $(sail_tests) $(extra_packed_test),$(tests))
 
 .PHONY: run-sail-common $(sail_runs)
 run-sail-common: $(sail_runs)

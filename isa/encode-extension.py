@@ -110,6 +110,21 @@ def zalasr_encoder(catalogue):
     return encode
 
 
+def rvo_encoder(catalogue, fields):
+    row = catalogue["o_add"]
+
+    def encode(mnemonic, operands):
+        if mnemonic != "o.add":
+            return None
+        rd, rs1, rs2 = (REGISTERS[operand.strip()] for operand in operands.split(","))
+        word = int(row["match"], 16)
+        for field, register in zip(("rd", "rs1", "rs2"), (rd, rs1, rs2)):
+            word |= register << fields[field][1]
+        return word
+
+    return encode
+
+
 def rewrite(source, extension, encode):
     output = []
     replacements = 0
@@ -127,7 +142,10 @@ def rewrite(source, extension, encode):
                 except (KeyError, ValueError, SyntaxError) as error:
                     raise ValueError(f"{mnemonic} {operands}: {error}") from error
                 if word is not None:
-                    statement = f"{label}.4byte {word:#010x}"
+                    if extension == "rvo":
+                        statement = f"{label}.8byte {word:#018x}"
+                    else:
+                        statement = f"{label}.4byte {word:#010x}"
                     replacements += 1
             statements.append(statement)
         output.append(";".join(statements))
@@ -156,6 +174,8 @@ def main():
         encoder = packed_encoder(create_inst_dict(["unratified/rv*_p"], True), arg_lut, xlen)
     elif extension == "zalasr":
         encoder = zalasr_encoder(create_inst_dict(["rv_zalasr"], False))
+    elif extension == "rvo":
+        encoder = rvo_encoder(create_inst_dict(["unratified/rv_o"], False), arg_lut)
     else:
         raise ValueError(f"Unsupported extension: {extension}")
     with tempfile.TemporaryDirectory() as directory:
