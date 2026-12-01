@@ -13,6 +13,14 @@
 RVTEST_RV64UF
 RVTEST_CODE_BEGIN
 
+#ifdef RISCV_TEST_MICRO
+  MICRO_TEST_BEGIN
+
+  TEST_FP_OP2_D( 2, fadd.d, 0, 42.0, 17.0, 25.0 );
+
+  fsd f13, result, t0
+#else
+
 #if __riscv_xlen == 32
     # Replace the function with the 32-bit variant defined in test_macros.h
     #undef TEST_FP_OP2_D
@@ -40,6 +48,8 @@ RVTEST_CODE_BEGIN
   # Is the canonical NaN generated for Inf - Inf?
   TEST_FP_OP2_D_HEX(11,  fsub.d, 0x10, qNaNd, Infd, Infd);
 
+#endif
+
   TEST_PASSFAIL
 
 RVTEST_CODE_END
@@ -48,5 +58,12 @@ RVTEST_CODE_END
 RVTEST_DATA_BEGIN
 
   TEST_DATA
+
+#ifdef RISCV_TEST_MICRO
+  .balign 8
+result:
+  .dword 0
+result_end:
+#endif
 
 RVTEST_DATA_END

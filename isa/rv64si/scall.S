@@ -13,6 +13,8 @@
 RVTEST_RV64S
 RVTEST_CODE_BEGIN
 
+  MICRO_TEST_BEGIN
+
 #ifdef __MACHINE_MODE
   #define sscratch mscratch
   #define sstatus mstatus
@@ -52,6 +54,10 @@ RVTEST_CODE_BEGIN
 1:
 
   li TESTNUM, 1
+#if defined(__MACHINE_MODE) && !defined(RISCV_TEST_MICRO) && !defined(_ENV_VIRTUAL_SINGLE_CORE_H)
+  .globl benchmark_end
+  .set benchmark_end, write_tohost
+#endif
 do_scall:
   scall
   j fail

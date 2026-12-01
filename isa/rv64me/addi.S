@@ -6,6 +6,8 @@
 _start:
   la t0, trap
   csrw mtvec, t0
+  .globl benchmark_begin
+benchmark_begin:
   li a4, 19
   addi a5, a4, 23
   li a0, 3
@@ -26,6 +28,8 @@ trap:
   bne t0, t1, done
   csrr t0, mepc
   bne t0, a1, done
+  .globl benchmark_end
+benchmark_end:
   li a0, 1
 done:
   la t0, tohost

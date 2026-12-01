@@ -327,6 +327,45 @@ junk += $(tests) $(tests_dump) $(tests_hex) $(tests_out)
 all: $(tests_dump)
 
 #------------------------------------------------------------
+# Counter-instrumented ISA tests
+#------------------------------------------------------------
+
+ifeq ($(XLEN),64)
+define counter_test_template
+counter_tests += $(1)-p-$(2)_counters
+$(1)-p-$(2)_counters: $(src_dir)/$(or $(5),$(1))/$(2).S $(src_dir)/../env/p/link.ld
+	$$(RISCV_GCC) -march=$(or $(3),rv64gc) -mabi=lp64d -DRISCV_TEST_MICRO $(4) $$(RISCV_GCC_OPTS) -I$(src_dir)/../env/p -I$(src_dir)/macros/scalar -T$(src_dir)/../env/p/link.ld -MMD -MP -MF $$@.d $$< -o $$@
+endef
+
+$(eval $(call counter_test_template,rv64uv,segment))
+$(eval $(call counter_test_template,rv64uxw,segment))
+$(eval $(call counter_test_template,rv64uxy,segment))
+$(eval $(call counter_test_template,rv64ud,fadd))
+$(eval $(call counter_test_template,rv64uf,fadd))
+$(eval $(call counter_test_template,rv64uq,fadd))
+$(eval $(call counter_test_template,rv64uzbb,clz,rv64gc_zbb))
+$(eval $(call counter_test_template,rv64uxn,uret))
+$(eval $(call counter_test_template,rv64up,padd_b_no_carry))
+$(eval $(call counter_test_template,rv64mxt,transaction,rv64g,-DMICRO_TEST_OPERATIONS=2 -DTRANSACTION_TVM=RVTEST_RV64M,rv64uxt))
+$(eval $(call counter_test_template,hypervisor,2-stage_translation,rv64gch,-DMICRO_TEST_OPERATIONS=2 -DMICRO_TEST_EXPLICIT_END))
+$(eval $(call counter_test_template,rv64si,scall))
+$(eval $(call counter_test_template,rv64uxu,utrapret))
+$(eval $(call counter_test_template,rv64mxx,mtrapret,,-DMICRO_TEST_EXPLICIT_END))
+$(eval $(call counter_test_template,rv64uzvkned,vaesz))
+$(eval $(call counter_test_template,rv64uxwk,vaesz))
+$(eval $(call counter_test_template,rv64uzkne,aes64es,rv64gc_zkne))
+$(eval $(call counter_test_template,rv64uxyk,vaesz))
+
+counter_tests_dump = $(addsuffix .dump,$(counter_tests))
+counter_tests_dep = $(addsuffix .d,$(counter_tests))
+
+all: $(counter_tests_dump)
+junk += $(counter_tests) $(counter_tests_dump) $(counter_tests_dep)
+
+-include $(counter_tests_dep)
+endif
+
+#------------------------------------------------------------
 # Clean up
 
 clean:

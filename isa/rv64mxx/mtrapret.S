@@ -6,6 +6,8 @@
 RVTEST_RV64M
 RVTEST_CODE_BEGIN
 
+  MICRO_TEST_BEGIN
+
   li TESTNUM, 2
   .word 0xbc000173
   la a0, machine_trap
@@ -36,6 +38,11 @@ machine_trap:
   and a0, a0, a1
   bne a0, a1, write_tohost
   li TESTNUM, 1
+  MICRO_TEST_END
+#ifndef RISCV_TEST_MICRO
+  .globl benchmark_end
+benchmark_end:
+#endif
   j write_tohost
 
   TEST_PASSFAIL

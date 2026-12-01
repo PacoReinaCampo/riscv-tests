@@ -3,8 +3,14 @@
 #include "riscv_test.h"
 #include "test_macros.h"
 
-RVTEST_RV64U
+#ifndef TRANSACTION_TVM
+#define TRANSACTION_TVM RVTEST_RV64U
+#endif
+
+TRANSACTION_TVM
 RVTEST_CODE_BEGIN
+
+  MICRO_TEST_BEGIN
 
   li TESTNUM, 2
   la a0, cell

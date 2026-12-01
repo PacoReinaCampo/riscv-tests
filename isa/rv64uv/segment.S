@@ -11,6 +11,8 @@
 RVTEST_RV64UV
 RVTEST_CODE_BEGIN
 
+  MICRO_TEST_BEGIN
+
   li TESTNUM, 2
   li a1, 4
   .word SET_VL | (11 << 15) | (10 << 7)

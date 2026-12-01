@@ -100,10 +100,16 @@ hstatus_init:
   sw a1, 0(a0)
 
   li t0, 0x0
+  MICRO_TEST_BEGIN
   hlv.w t2, 0(t0) # should be 0x12345678
   hsv.w t2, 0(t0)
   bne t2, a1, fail
   
+#ifdef RISCV_TEST_MICRO
+  sw t2, result, t0
+#endif
+
+  MICRO_TEST_END
   RVTEST_PASS
 
   TEST_PASSFAIL
@@ -132,5 +138,12 @@ gpt_2: .dword 0
 gpt_3: .dword 0
 .align 12
 data_page: .dword 0
+
+#ifdef RISCV_TEST_MICRO
+  .balign 4
+result:
+  .word 0
+result_end:
+#endif
 
 RVTEST_DATA_END

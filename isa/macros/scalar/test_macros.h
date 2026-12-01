@@ -8,6 +8,71 @@
 # Helper macros
 #-----------------------------------------------------------------------
 
+#ifdef RISCV_TEST_MICRO
+#ifndef MICRO_TEST_OPERATIONS
+#define MICRO_TEST_OPERATIONS 1
+#endif
+
+/* Enable counter reads in the privilege modes used by the physical tests. */
+#undef EXTRA_INIT
+#define EXTRA_INIT \
+        li t0, 5; \
+        csrs mcounteren, t0; \
+        csrr t1, misa; \
+        srli t1, t1, 18; \
+        andi t1, t1, 1; \
+        beqz t1, 98f; \
+        csrs scounteren, t0; \
+98:
+
+/* The measurement reserves s8 through s11. */
+#define MICRO_TEST_BEGIN \
+        .globl micro_cycle_begin, micro_instret_begin, benchmark_begin; \
+        .globl micro_operations; \
+        .equ micro_operations, MICRO_TEST_OPERATIONS; \
+micro_cycle_begin: rdcycle s11; \
+micro_instret_begin: rdinstret s10; \
+benchmark_begin:
+
+#define MICRO_TEST_END \
+        .globl benchmark_end, micro_instret_end, micro_cycle_end, benchmark_done; \
+benchmark_end: \
+micro_instret_end: rdinstret s8; \
+micro_cycle_end: rdcycle s9; \
+benchmark_done:
+#else
+#define MICRO_TEST_BEGIN
+#define MICRO_TEST_END
+#endif
+
+#if !defined(RISCV_TEST_MICRO) && !defined(RVTEST_EXPLICIT_BENCHMARK) && defined(RVTEST_CODE_BEGIN) && defined(RVTEST_PASS)
+/* Delimit the test body without adding instructions to the environment. */
+.macro benchmark_code_begin
+        RVTEST_CODE_BEGIN;
+        .globl benchmark_begin
+benchmark_begin:
+.endm
+
+#undef RVTEST_CODE_BEGIN
+#define RVTEST_CODE_BEGIN benchmark_code_begin;
+
+/* Some tests have more than one successful exit. */
+.macro benchmark_pass
+        .globl benchmark_end_\@
+benchmark_end_\@:
+        RVTEST_PASS;
+.endm
+
+#undef RVTEST_PASS
+#define RVTEST_PASS benchmark_pass;
+#endif
+
+#ifdef MICRO_TEST_EXPLICIT_END
+#define MICRO_TEST_PASS
+#else
+#define MICRO_TEST_PASS MICRO_TEST_END
+#endif
+
 #define MASK_XLEN(x) ((x) & ((1 << (__riscv_xlen - 1) << 1) - 1))
 
 #define TEST_CASE( testnum, testreg, correctval, code... ) \
@@ -884,6 +949,7 @@ test_ ## testnum: \
 fail: \
         RVTEST_FAIL; \
 pass: \
+        MICRO_TEST_PASS; \
         RVTEST_PASS \
 
 

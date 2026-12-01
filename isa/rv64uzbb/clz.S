@@ -13,6 +13,14 @@
 RVTEST_RV64U
 RVTEST_CODE_BEGIN
 
+#ifdef RISCV_TEST_MICRO
+  MICRO_TEST_BEGIN
+
+  TEST_CASE( 2, a0, 55, li a1, 0x100; clz a0, a1 );
+
+  sd a0, result, t0
+#else
+
   #-------------------------------------------------------------
   # Arithmetic tests
   #-------------------------------------------------------------
@@ -62,6 +70,8 @@ RVTEST_CODE_BEGIN
   TEST_R_OP( 24, clz, 30, 0x0000000300007fff);
   TEST_R_OP( 25, clz, 29, 0x000000077fffffff);
   TEST_R_OP( 26, clz, 28, 0x0000000f0007ffff);
+#endif
+
   TEST_PASSFAIL
 
 RVTEST_CODE_END
@@ -70,5 +80,12 @@ RVTEST_CODE_END
 RVTEST_DATA_BEGIN
 
   TEST_DATA
+
+#ifdef RISCV_TEST_MICRO
+  .balign 8
+result:
+  .dword 0
+result_end:
+#endif
 
 RVTEST_DATA_END

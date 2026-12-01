@@ -22,6 +22,8 @@ mtvec_handler:
   csrr a1, mepc
   la a2, disabled_lr
   bne a1, a2, 1f
+  .globl benchmark_end
+benchmark_end:
   li a0, 1
 1:
   mv TESTNUM, a0

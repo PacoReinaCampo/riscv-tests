@@ -10,6 +10,8 @@
 RVTEST_RV64U
 RVTEST_CODE_BEGIN
 
+  MICRO_TEST_BEGIN
+
   li TESTNUM, 2
   .equ ustatus, 0x000
   .equ uie, 0x004

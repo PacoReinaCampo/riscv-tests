@@ -13,10 +13,15 @@
 # does not exist and this test trivially passes.
 
 #include "riscv_test.h"
+/* Keep the original assembler macro expansion numbers used by TESTNUM. */
+#define RVTEST_EXPLICIT_BENCHMARK
 #include "test_macros.h"
 
 RVTEST_RV64M
 RVTEST_CODE_BEGIN
+
+  .globl benchmark_begin
+benchmark_begin:
 
   li TESTNUM, 1
 
@@ -135,6 +140,8 @@ RVTEST_CODE_BEGIN
   j pass
 
   TEST_PASSFAIL
+  .globl benchmark_end
+  .set benchmark_end, pass
 
   .align 2
   .global mtvec_handler
