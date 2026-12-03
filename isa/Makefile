@@ -186,7 +186,7 @@ endif
 
 extra_abi = $(if $(filter 64,$(XLEN)),lp64d,ilp32d)
 extra_arch = -march=rv$(XLEN)gc -mabi=$(extra_abi)
-extra_suites = me uzabhlrsc uzibi uzilx uq uv uxw uxy uzbp uzknh uzvkned uxwk uxyk uxn uxt uxu mxx
+extra_suites = me uzabhlrsc uzibi uzilx uq uv uxw uxy uzbp uzknh uzvkned uxwk uxyk uxn uxt uxu mxx mo
 include $(addprefix $(src_dir)/rv$(XLEN),$(addsuffix /Makefrag,$(extra_suites)))
 
 $(foreach suite,$(extra_suites),$(eval $(call compile_template,rv$(XLEN)$(suite),$(extra_arch),extra_tests)))
@@ -221,6 +221,7 @@ $(eval $(call spike_run_options,uxn,gc_xn,mu))
 $(eval $(call spike_run_options,uxt,gc_xt))
 $(eval $(call spike_run_options,uxu,gc_xu,mu))
 $(eval $(call spike_run_options,mxx,gc_xx))
+$(eval $(call spike_run_options,mo,gc_rvo))
 
 run-rv$(XLEN)uzabhlrsc-p-lrsc_disabled: private spike_extra_isa := rv$(XLEN)gc_zabha
 run-$(extra_packed_test): private spike_extra_isa := rv$(XLEN)gcp
@@ -230,13 +231,15 @@ rvo_add = rv$(XLEN)ui-p-add-o
 $(rvo_add): $(src_dir)/rv$(XLEN)ui/add.S $(src_dir)/rv64ui/add.S $(src_dir)/encode-extension.py $(RISCV_OPCODES)/extensions/unratified/rv_o
 	$(PYTHON) "$(src_dir)/encode-extension.py" "$(RISCV_OPCODES)" rvo "$(RISCV_GCC)" $(extra_arch) $(RISCV_GCC_OPTS) -DRVTEST_RVO -I$(src_dir)/../env/p -I$(src_dir)/macros/scalar -T$(src_dir)/../env/p/link.ld $< -o $@
 
-.PHONY: run-rvo
-run-rvo: $(rvo_add)
+.PHONY: run-rvo run-$(rvo_add)
+run-rvo: run-$(rvo_add) $(addprefix run-,$(rv$(XLEN)mo_p_tests))
+
+run-$(rvo_add): $(rvo_add)
 	$(RISCV_SIM) --isa=rv$(XLEN)gc_rvo $<
 
 ifneq ($(strip $(RISCV_OPCODES)),)
 isa-extra: $(rvo_add)
-run-isa-extra: run-rvo
+run-isa-extra: run-$(rvo_add)
 endif
 
 junk += $(rvo_add)

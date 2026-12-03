@@ -1,0 +1,5 @@
+rv32mo_sc_tests = \
+	mo \
+
+rv32mo_p_tests = $(addprefix rv32mo-p-, $(rv32mo_sc_tests))
+rv32mo_p_deps = $(src_dir)/rv64mo/mo.S

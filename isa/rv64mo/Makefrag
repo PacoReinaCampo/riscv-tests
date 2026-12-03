@@ -1,0 +1,4 @@
+rv64mo_sc_tests = \
+	mo \
+
+rv64mo_p_tests = $(addprefix rv64mo-p-, $(rv64mo_sc_tests))
